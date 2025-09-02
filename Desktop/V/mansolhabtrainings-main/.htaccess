@@ -1,0 +1,85 @@
+# Apache configuration for handling large file uploads
+# This file should be placed in the root directory of your application
+
+# Increase maximum file upload size to 150MB
+php_value upload_max_filesize 150M
+php_value post_max_size 150M
+php_value max_execution_time 300
+php_value max_input_time 300
+php_value memory_limit 256M
+php_value max_file_uploads 20
+php_value max_input_vars 3000
+
+# Additional Apache configurations for large uploads
+<IfModule mod_reqtimeout.c>
+    RequestReadTimeout header=20-40,MinRate=500 body=20,MinRate=500
+</IfModule>
+
+# Increase LimitRequestBody for Apache (default is 1GB, but some hosts limit it)
+LimitRequestBody 157286400
+
+# For Apache mod_security (if enabled)
+<IfModule mod_security.c>
+    SecRequestBodyLimit 157286400
+    SecRequestBodyNoFilesLimit 157286400
+    SecRequestBodyInMemoryLimit 131072
+    SecRequestBodyLimitAction Reject
+</IfModule>
+
+# For mod_security2 (newer version)
+<IfModule mod_security2.c>
+    SecRequestBodyLimit 157286400
+    SecRequestBodyNoFilesLimit 157286400
+    SecRequestBodyInMemoryLimit 131072
+    SecRequestBodyLimitAction Reject
+</IfModule>
+
+# Set proper MIME types for video files
+<IfModule mod_mime.c>
+    AddType video/mp4 .mp4
+    AddType video/webm .webm
+    AddType video/ogg .ogv
+    AddType video/quicktime .mov
+</IfModule>
+
+# Enable compression for better performance
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/plain
+    AddOutputFilterByType DEFLATE text/html
+    AddOutputFilterByType DEFLATE text/xml
+    AddOutputFilterByType DEFLATE text/css
+    AddOutputFilterByType DEFLATE application/xml
+    AddOutputFilterByType DEFLATE application/xhtml+xml
+    AddOutputFilterByType DEFLATE application/rss+xml
+    AddOutputFilterByType DEFLATE application/javascript
+    AddOutputFilterByType DEFLATE application/x-javascript
+</IfModule>
+
+# Cache static files for better performance
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType video/mp4 "access plus 1 month"
+    ExpiresByType video/webm "access plus 1 month"
+    ExpiresByType image/jpg "access plus 1 month"
+    ExpiresByType image/jpeg "access plus 1 month"
+    ExpiresByType image/png "access plus 1 month"
+    ExpiresByType application/pdf "access plus 1 month"
+</IfModule>
+
+# Security headers
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options nosniff
+    Header always set X-Frame-Options DENY
+    Header always set X-XSS-Protection "1; mode=block"
+</IfModule>
+
+# Prevent access to sensitive files
+<Files ".env">
+    Order allow,deny
+    Deny from all
+</Files>
+
+<Files "*.log">
+    Order allow,deny
+    Deny from all
+</Files>
